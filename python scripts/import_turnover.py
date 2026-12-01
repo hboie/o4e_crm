@@ -3,7 +3,7 @@
 
 # # import #
 
-# In[322]:
+# In[52]:
 
 
 import json
@@ -21,7 +21,7 @@ import schema
 
 # ## import configuration ##
 
-# In[323]:
+# In[53]:
 
 
 environment = 'prod'
@@ -34,7 +34,7 @@ finally:
 environment
 
 
-# In[324]:
+# In[54]:
 
 
 if environment == 'test':
@@ -52,10 +52,10 @@ config_file
 # 
 # try to load data from template without headers
 
-# In[325]:
+# In[55]:
 
 
-import_file = 'CA_CIR_03-08-2026_15h09.csv'
+import_file = 'CA_LUDWIGMEISTER_SalesTurnover-20260930.csv'
 log_file = 'import.log'
 partner = 'testpartner'
 date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -76,7 +76,7 @@ if re.match('import_turnover.py', sys.argv[0]):
 
 # import data from file
 
-# In[326]:
+# In[56]:
 
 
 with open(log_file, "w") as logfile:
@@ -85,7 +85,7 @@ with open(log_file, "w") as logfile:
 
 # detect encoding
 
-# In[327]:
+# In[57]:
 
 
 sample_size=100000
@@ -102,7 +102,7 @@ with open(log_file, "a") as logfile:
 
 # define import setting
 
-# In[328]:
+# In[58]:
 
 
 column_names = ['code_of_integration', 'member_branch_id', 'plant_id', 'product_family_id', 'supplier_id', 'product_id', 
@@ -117,9 +117,10 @@ kwargs['encoding'] = encoding
 kwargs['names'] = column_names
 kwargs['delimiter'] = ';'
 kwargs['skiprows'] = 0
+kwargs['dtype']={"product_family_id": str}
 
 
-# In[329]:
+# In[59]:
 
 
 set_values = {}
@@ -161,25 +162,25 @@ if partner_config_file != '':
                 print(f"force '{key}' = '{value}'")
 
 
-# In[330]:
+# In[60]:
 
 
 inp_df = pd.read_csv(**kwargs)
 
 
-# In[331]:
+# In[61]:
 
 
 inp_df.head(10)
 
 
-# In[332]:
+# In[62]:
 
 
 inp_df.info()
 
 
-# In[333]:
+# In[63]:
 
 
 with open(log_file, "a") as logfile:
@@ -188,7 +189,7 @@ with open(log_file, "a") as logfile:
 
 # ## clean data ##
 
-# In[334]:
+# In[64]:
 
 
 missing_columns = [c for c in column_names if c not in set(kwargs['names'])]
@@ -256,13 +257,13 @@ if message:
         logfile.write(message)
 
 
-# In[308]:
+# In[65]:
 
 
 inp_df.head(10)
 
 
-# In[309]:
+# In[66]:
 
 
 inp_df.info()
@@ -272,42 +273,42 @@ inp_df.info()
 
 # load master data
 
-# In[310]:
+# In[67]:
 
 
 plants_df = pd.read_pickle('./data/plants.pkl')
-plants_df.head()
+plants_df.head(1000)
 
 
-# In[311]:
+# In[68]:
 
 
 productfamilies_df = pd.read_pickle('./data/productfamilies.pkl')
 productfamilies_df.head()
 
 
-# In[312]:
+# In[69]:
 
 
 members_df = pd.read_pickle('./data/members.pkl')
 members_df.head()
 
 
-# In[313]:
+# In[70]:
 
 
 branches_df = pd.read_pickle('./data/branches.pkl')
 branches_df.head()
 
 
-# In[314]:
+# In[71]:
 
 
 suppliers_df = pd.read_pickle('./data/suppliers.pkl')
 suppliers_df.head()
 
 
-# In[315]:
+# In[72]:
 
 
 months_df = pd.read_pickle('./data/months.pkl')
@@ -316,7 +317,7 @@ months_df.head()
 
 # create new dataframe
 
-# In[316]:
+# In[73]:
 
 
 df = pd.DataFrame({
@@ -341,7 +342,7 @@ df = pd.DataFrame({
 
 # loop through dataframe and verify data
 
-# In[317]:
+# In[74]:
 
 
 count_import = 0
@@ -531,19 +532,19 @@ for index, row in inp_df.iterrows():
 result_msg = f"imported {count_import} lines, rejected {count_reject} lines, ignored {count_member_to_member} member-to-member lines and {count_purchase} purchase lines"
 
 
-# In[318]:
+# In[75]:
 
 
 print(result_msg)
 
 
-# In[319]:
+# In[76]:
 
 
 print(reject_msg)
 
 
-# In[320]:
+# In[26]:
 
 
 df.head()
